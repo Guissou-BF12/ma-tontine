@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma Tontine</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#176b3a">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 520px; padding: 16px; background: #f4f6f3; color: #1d2b22; }
+  .carte { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  input, select, textarea, button { font: inherit; width: 100%; padding: 10px; margin: 5px 0; border-radius: 8px; border: 1px solid #bbc6bd; }
+  button, .lien { background: #176b3a; color: #fff; border: 0; cursor: pointer; }
+  button.gris { background: #66736a; }
+  .ligne { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ligne > * { flex: 1; }
+  .lien { text-align: center; text-decoration: none; padding: 10px; border-radius: 8px; margin: 5px 0; }
+</style>
+</head>
+<body>
+<h1>Ma Tontine</h1>
+<main id="app"></main>
+
+<script>
+const CLE = "ma-tontine-v1";
+const app = document.getElementById("app");
+let tontines = [];
+try { tontines = JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) {}
+
+function sauver() {
+  try { localStorage.setItem(CLE, JSON.stringify(tontines)); }
+  catch (e) { alert("Impossible d'enregistrer sur ce téléphone."); }
+}
+// Protège l'affichage contre le code injecté dans les champs
+const net = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const fcfa = n => n.toLocaleString("fr-FR") + " FCFA";
+
+function accueil() {
+  app.innerHTML = `
+    ${tontines.map((t, i) => `<button onclick="voir(${i})">${net(t.nom)}</button>`).join("")}
+    <form class="carte" onsubmit="creer(event)">
+      <h2>Nouvelle tontine</h2>
+      <input name="nom" placeholder="Nom de la tontine" required>
+      <input name="montant" type="number" min="1" step="1" placeholder="Cotisation (FCFA)" required>
+      <select name="frequence">
+        <option>Chaque jour</option><option>Chaque semaine</option><option selected>Chaque mois</option>
+      </select>
+      <textarea name="membres" rows="6" required placeholder="Un membre par ligne :&#10;Nom, numéro"></textarea>
+      <label><input type="checkbox" name="tirage" style="width:auto"> Tirer l'ordre au sort</label>
+      <button>Créer</button>
+    </form>
+    <div class="carte">
+      <button class="gris" onclick="exporter()">Télécharger une sauvegarde</button>
+      <label>Restaurer une sauvegarde <input type="file" accept=".json" onchange="importer(this)"></label>
+    </div>`;
+}
+
+function creer(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const membres = f.get("membres").split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+    const [nom, tel = ""] = l.split(",");
+    return { nom: nom.trim(), tel: tel.replace(/\D/g, "") };
+  });
+  if (membres.length < 2) return alert("Ajoutez au moins 2 membres.");
+  if (f.get("tirage")) {
+    for (let i = membres.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [membres[i], membres[j]] = [membres[j], membres[i]];
+    }
+  }
+  tontines.push({
+    nom: f.get("nom"), montant: Number(f.get("montant")), frequence: f.get("frequence"),
+    membres, tour: 0, paiements: membres.map(() => ({}))
+  });
+  sauver();
+  voir(tontines.length - 1);
+}
+
+function message(t, m, paye) {
+  const tour = Math.min(t.tour, t.membres.length - 1) + 1;
+  return paye
+    ? `Reçu : ${m.nom} a payé ${fcfa(t.montant)} pour le tour ${tour} de la tontine ${t.nom}.`
+    : `Bonjour ${m.nom}, rappel : cotisation de ${fcfa(t.montant)} pour le tour ${tour} de la tontine ${t.nom}.`;
+}
+
+function voir(i) {
+  const t = tontines[i];
+  const fini = t.tour >= t.membres.length;
+  const nb = fini ? 0 : t.membres.filter((m, k) => t.paiements[k][t.tour]).length;
+
+  const liste = t.membres.map((m, k) => {
+    const date = t.paiements[k][t.tour];
+    const texte = encodeURIComponent(message(t, m, date));
+    const tel = m.tel.length === 8 ? "226" + m.tel : m.tel;
+    return `<div class="carte">
+      <b>${k + 1}. ${net(m.nom)}</b> ${date ? "✅ payé le " + date : "⏳ non payé"}
+      <div class="ligne">
+        <button class="${date ? "gris" : ""}" onclick="basculer(${i},${k})">${date ? "Annuler" : "Marquer payé"}</button>
+        ${tel ? `<a class="lien" href="https://wa.me/${tel}?text=${texte}" target="_blank">WhatsApp</a>
+        <a class="lien" href="sms:+${tel}?body=${texte}">SMS</a>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+
+  const historique = t.membres.slice(0, t.tour)
+    .map((m, k) => `<li>Tour ${k + 1} : ${net(m.nom)}, ${fcfa(t.montant * t.membres.length)}</li>`).join("");
+
+  app.innerHTML = `
+    <button class="gris" onclick="accueil()">← Retour</button>
+    <h2>${net(t.nom)}</h2>
+    <p>${fcfa(t.montant)} · ${net(t.frequence)}</p>
+    ${fini ? "<p><b>Cycle terminé 🎉</b></p>" : `
+      <div class="carte">
+        Tour ${t.tour + 1} sur ${t.membres.length}<br>
+        Bénéficiaire : <b>${net(t.membres[t.tour].nom)}</b><br>
+        Collecté : ${fcfa(nb * t.montant)} sur ${fcfa(t.membres.length * t.montant)}
+      </div>
+      ${liste}
+      <button onclick="cloturer(${i})">Clôturer ce tour</button>`}
+    ${historique ? `<div class="carte"><b>Historique</b><ul>${historique}</ul></div>` : ""}`;
+}
+
+function basculer(i, k) {
+  const t = tontines[i];
+  if (t.paiements[k][t.tour]) {
+    if (!confirm("Annuler ce paiement ?")) return;
+    delete t.paiements[k][t.tour];
+  } else {
+    t.paiements[k][t.tour] = new Date().toLocaleDateString("fr-FR");
+  }
+  sauver();
+  voir(i);
+}
+
+function cloturer(i) {
+  const t = tontines[i];
+  if (!t.paiements.every(p => p[t.tour])) return alert("Tous les membres n'ont pas encore payé.");
+  if (!confirm("Confirmer que le bénéficiaire a reçu l'argent ?")) return;
+  t.tour++;
+  sauver();
+  voir(i);
+}
+
+function exporter() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(tontines)], { type: "application/json" }));
+  a.download = "sauvegarde-tontine.json";
+  a.click();
+}
+
+async function importer(champ) {
+  try {
+    const donnees = JSON.parse(await champ.files[0].text());
+    if (!Array.isArray(donnees)) throw new Error();
+    if (!confirm("Remplacer les données actuelles ?")) return;
+    tontines = donnees;
+    sauver();
+    accueil();
+  } catch (e) { alert("Fichier de sauvegarde invalide."); }
+}
+
+accueil();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+// Demande au navigateur de ne pas effacer les données
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+</script>
+</body>
+</html>
