@@ -83,7 +83,8 @@ function message(t, m, paye) {
   const tour = Math.min(t.tour, t.membres.length - 1) + 1;
   return paye
     ? `Reçu : ${m.nom} a payé ${fcfa(t.montant)} pour le tour ${tour} de la tontine ${t.nom}.`
-    : `Bonjour ${m.nom}, rappel : cotisation de ${fcfa(t.montant)} pour le tour ${tour} de la tontine ${t.nom}.`;
+    : `Bonjour ${m.nom}, rappel : cotisation de ${fcfa(t.montant)} pour le tour ${tour} de la tontine ${t.nom}.`
+      + (t.numero ? ` Paiement Mobile Money au ${t.numero}, ou en espèces.` : "");
 }
 
 function voir(i) {
@@ -97,6 +98,7 @@ function voir(i) {
     const tel = m.tel.length === 8 ? "226" + m.tel : m.tel;
     return `<div class="carte">
       <b>${k + 1}. ${net(m.nom)}</b> ${date ? "✅ payé le " + date : "⏳ non payé"}
+      ${date && t.details?.[k + "-" + t.tour] ? "<br><small>" + net(t.details[k + "-" + t.tour]) + "</small>" : ""}
       <div class="ligne">
         <button class="${date ? "gris" : ""}" onclick="basculer(${i},${k})">${date ? "Annuler" : "Marquer payé"}</button>
         ${tel ? `<a class="lien" href="https://wa.me/${tel}?text=${texte}" target="_blank">WhatsApp</a>
@@ -112,6 +114,7 @@ function voir(i) {
     <button class="gris" onclick="accueil()">← Retour</button>
     <h2>${net(t.nom)}</h2>
     <p>${fcfa(t.montant)} · ${net(t.frequence)}</p>
+    <button class="gris" onclick="numero(${i})">Numéro de réception : ${net(t.numero || "à ajouter")}</button>
     ${fini ? "<p><b>Cycle terminé 🎉</b></p>" : `
       <div class="carte">
         Tour ${t.tour + 1} sur ${t.membres.length}<br>
@@ -128,9 +131,33 @@ function basculer(i, k) {
   if (t.paiements[k][t.tour]) {
     if (!confirm("Annuler ce paiement ?")) return;
     delete t.paiements[k][t.tour];
+    if (t.details) delete t.details[k + "-" + t.tour];
   } else {
+    const choix = prompt("Mode de paiement :\n1 = Espèces\n2 = Orange Money\n3 = Moov Money", "1");
+    if (choix === null) return;
+    const mode = { 1: "Espèces", 2: "Orange Money", 3: "Moov Money" }[choix.trim()];
+    if (!mode) return alert("Tapez 1, 2 ou 3.");
+    let detail = mode;
+    if (mode !== "Espèces") {
+      const ref = prompt("Référence de la transaction (dans le SMS de confirmation) :");
+      if (ref === null) return;
+      if (!ref.trim()) return alert("La référence est obligatoire.");
+      detail = mode + ", réf. " + ref.trim();
+      const deja = tontines.some(x => Object.values(x.details || {}).includes(detail));
+      if (deja) return alert("Cette référence est déjà enregistrée.");
+    }
+    t.details = t.details || {};
+    t.details[k + "-" + t.tour] = detail;
     t.paiements[k][t.tour] = new Date().toLocaleDateString("fr-FR");
   }
+  sauver();
+  voir(i);
+}
+
+function numero(i) {
+  const n = prompt("Numéro qui reçoit les cotisations :", tontines[i].numero || "");
+  if (n === null) return;
+  tontines[i].numero = n.trim();
   sauver();
   voir(i);
 }

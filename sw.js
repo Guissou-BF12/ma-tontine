@@ -1,9 +1,9 @@
 // Changez le numéro à chaque nouvelle version
-const CACHE = "ma-tontine-v1";
+const CACHE = "ma-tontine-v2";
 const FICHIERS = ["./", "index.html", "manifest.json", "icone-192.png", "icone-512.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
