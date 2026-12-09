@@ -3,58 +3,202 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ma Tontine</title>
+<title>TONTINE-BF</title>
+<meta name="description" content="Petit à petit l'oiseau fait son nid">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#176b3a">
+<meta name="theme-color" content="#123a2a">
 <link rel="apple-touch-icon" href="icone-192.png">
 <style>
+  :root { --fonce: #123a2a; --vert: #1f6b4f; --clair: #e3eee7; --or: #f2c14e; --fond: #f4f7f3; --texte: #17261d; --gris: #5f6d64; }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 520px; padding: 16px; background: #f4f6f3; color: #1d2b22; }
-  .carte { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
-  input, select, textarea, button { font: inherit; width: 100%; padding: 10px; margin: 5px 0; border-radius: 8px; border: 1px solid #bbc6bd; }
-  button, .lien { background: #176b3a; color: #fff; border: 0; cursor: pointer; }
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 520px; background: var(--fond); color: var(--texte); padding-bottom: 90px; min-height: 100vh; }
+  h1, h2, h3, p { margin: 0; }
+  .entete { background: var(--fonce); color: #fff; padding: 18px 18px 22px; border-radius: 0 0 28px 28px; }
+  .marque { display: flex; align-items: center; gap: 12px; }
+  .marque img { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; }
+  .marque b { font-size: 1.3rem; letter-spacing: .5px; display: block; }
+  .marque small { color: #cfe0d5; font-style: italic; }
+  .bienvenue { margin-top: 18px; color: #cfe0d5; }
+  .entete h1 { font-size: 1.55rem; margin: 6px 0 16px; line-height: 1.2; }
+  .actives { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 14px; width: 100%; text-align: left; color: #fff; display: block; }
+  .actives small { color: #cfe0d5; display: block; margin-top: 3px; }
+  .contenu { padding: 16px; }
+  input, select, textarea, button { font: inherit; width: 100%; padding: 12px; margin: 5px 0; border-radius: 12px; border: 1px solid #c3d0c7; background: #fff; color: var(--texte); }
+  input[type=checkbox] { width: auto; margin: 3px 8px 0 0; transform: scale(1.3); }
+  button, .lien { background: var(--vert); color: #fff; border: 0; cursor: pointer; font-weight: 600; }
   button.gris { background: #66736a; }
-  .ligne { display: flex; gap: 6px; flex-wrap: wrap; }
+  button.clair { background: #fff; color: var(--vert); border: 1px solid #b7cfc0; }
+  button.danger { background: #a63a2f; }
+  button:disabled { opacity: .5; }
+  .ligne { display: flex; gap: 6px; }
   .ligne > * { flex: 1; }
-  .lien { text-align: center; text-decoration: none; padding: 10px; border-radius: 8px; margin: 5px 0; }
+  .ligne > .petit { flex: 0 0 48px; }
+  .lien { display: block; text-align: center; text-decoration: none; padding: 12px; border-radius: 12px; margin: 5px 0; }
+  .carte { background: #fff; border-radius: 20px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .carte img.photo { width: 100%; height: 150px; object-fit: cover; border-radius: 14px; display: block; }
+  .titre { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: 12px 0 6px; }
+  .titre h3 { color: var(--fonce); font-size: 1.15rem; }
+  .badge { font-size: .7rem; font-weight: 700; padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
+  .encours { background: #fff1d9; color: #c46f00; }
+  .fini { background: var(--clair); color: var(--vert); }
+  .infos { display: flex; gap: 16px; margin: 10px 0; }
+  .infos div { flex: 1; color: var(--gris); font-size: .85rem; }
+  .infos b { display: block; color: var(--fonce); font-size: 1.05rem; margin-top: 2px; }
+  .barre { height: 8px; background: #e3e9e5; border-radius: 9px; overflow: hidden; margin: 6px 0 10px; }
+  .barre i { display: block; height: 100%; background: #f29a1a; }
+  .membres { display: flex; justify-content: space-between; font-weight: 600; font-size: .95rem; }
+  .membres span { color: #c46f00; }
+  .vide { text-align: center; color: var(--gris); padding: 30px 10px; }
+  nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; background: #e9efea; display: flex; padding: 8px 6px 10px; border-top: 1px solid #d3ddd6; z-index: 5; }
+  nav button { background: none; color: #33423a; border: 0; margin: 0; padding: 4px; font-size: .8rem; font-weight: 600; }
+  nav button span { display: block; font-size: 1.1rem; margin: 0 auto 2px; width: 58px; padding: 4px 0; border-radius: 99px; }
+  nav button.actif span { background: #c9e4d3; }
+  .porte { position: fixed; inset: 0; background: var(--fond); z-index: 20; overflow: auto; padding: 24px 18px; max-width: 520px; margin: 0 auto; }
+  .porte img { width: 96px; height: 96px; border-radius: 24px; display: block; margin: 10px auto; object-fit: cover; }
+  .centre { text-align: center; }
+  .centre p { color: var(--gris); margin: 6px 0 14px; }
+  .pol h3 { margin-bottom: 6px; }
+  .pol p { line-height: 1.5; }
+  .retour { width: auto; padding: 8px 14px; }
+  label.case { display: flex; align-items: flex-start; margin: 10px 0; }
 </style>
 </head>
 <body>
-<h1>Ma Tontine</h1>
+<div id="porte" class="porte" hidden></div>
 <main id="app"></main>
+<nav id="nav">
+  <button id="n-accueil" onclick="accueil()"><span>🧭</span>Accueil</button>
+  <button id="n-creer" onclick="formulaire()"><span>➕</span>Nouvelle</button>
+  <button id="n-profil" onclick="profilVue()"><span>👤</span>Profil</button>
+</nav>
 
 <script>
-const CLE = "ma-tontine-v1";
+const NOM = "TONTINE-BF";
+const SLOGAN = "Petit à petit l'oiseau fait son nid";
+// Numéro WhatsApp de contact (format 22670000000). Laissez vide tant qu'il n'est pas défini.
+const CONTACT_WHATSAPP = "";
+
+const CLE = "ma-tontine-v1";   // ne pas changer : les données existantes sont conservées
+const CLE_PROFIL = "tbf-profil";
 const app = document.getElementById("app");
 let tontines = [];
+let profil = {};
 try { tontines = JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) {}
+try { profil = JSON.parse(localStorage.getItem(CLE_PROFIL)) || {}; } catch (e) {}
 
 function sauver() {
   try { localStorage.setItem(CLE, JSON.stringify(tontines)); }
   catch (e) { alert("Impossible d'enregistrer sur ce téléphone."); }
 }
+function sauverProfil() { try { localStorage.setItem(CLE_PROFIL, JSON.stringify(profil)); } catch (e) {} }
 // Protège l'affichage contre le code injecté dans les champs
 const net = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const fcfa = n => n.toLocaleString("fr-FR") + " FCFA";
+const adj = f => ({ "Chaque jour": "journalière", "Chaque semaine": "hebdomadaire", "Chaque mois": "mensuelle" }[f] || "");
+const actives = () => tontines.filter(t => t.tour < t.membres.length);
 
+function page(html, actif) {
+  app.innerHTML = html;
+  ["accueil", "creer", "profil"].forEach(n => document.getElementById("n-" + n).classList.toggle("actif", n === actif));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Âge minimum ---------- */
+function porte() {
+  const p = document.getElementById("porte");
+  if (profil.majeur) { p.hidden = true; p.innerHTML = ""; return; }
+  p.hidden = false;
+  p.innerHTML = `
+    <img src="icone-192.png" alt="">
+    <div class="centre"><h1>${NOM}</h1><p><i>${SLOGAN}</i></p></div>
+    <form class="carte" onsubmit="entrer(event)">
+      <h2>Bienvenue</h2>
+      <p style="color:var(--gris);margin:6px 0">Vos données restent sur ce téléphone. Aucun mot de passe n'est demandé.</p>
+      <input name="nom" placeholder="Votre nom (facultatif)">
+      <label class="case"><input type="checkbox" name="majeur" required>
+        <span>J'ai <b>18 ans ou plus</b> et j'ai lu la <a href="#" onclick="event.preventDefault();politique(true)">politique de confidentialité</a>.</span></label>
+      <button>Continuer</button>
+    </form>`;
+}
+function entrer(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  profil = { nom: (f.get("nom") || "").trim(), majeur: true, date: new Date().toLocaleDateString("fr-FR") };
+  sauverProfil();
+  porte();
+  accueil();
+}
+
+/* ---------- Accueil ---------- */
+function carte(t, i) {
+  const n = t.membres.length, fini = t.tour >= n;
+  const pct = Math.round(Math.min(t.tour, n) / n * 100);
+  return `<div class="carte">
+    <img class="photo" src="hero.jpg" alt="">
+    <div class="titre"><h3>${net(t.nom)}</h3><span class="badge ${fini ? "fini" : "encours"}">${fini ? "TERMINÉE" : "EN COURS"}</span></div>
+    <div class="infos">
+      <div>Cotisation ${adj(t.frequence)}<b>${fcfa(t.montant)}</b></div>
+      <div>Montant de prise<b>${fcfa(t.montant * n)}</b></div>
+    </div>
+    <div class="membres">${n} membres <span>${fini ? "Cycle terminé" : "Tour " + (t.tour + 1) + "/" + n}</span></div>
+    <div class="barre"><i style="width:${pct}%"></i></div>
+    <div class="ligne">
+      <button class="clair petit" onclick="partager(${i})" aria-label="Partager">⤴</button>
+      <button class="clair" onclick="partager(${i}, true)">WhatsApp</button>
+      <button onclick="voir(${i})">Voir le détail</button>
+    </div></div>`;
+}
+function liste(q = "") {
+  q = q.trim().toLowerCase();
+  const h = tontines.map((t, i) => ({ t, i })).filter(x => x.t.nom.toLowerCase().includes(q))
+    .map(x => carte(x.t, x.i)).join("");
+  document.getElementById("liste").innerHTML = h ||
+    `<div class="vide">${tontines.length ? "Aucune tontine trouvée." : "Vous n'avez pas encore de tontine.<br>Touchez « Nouvelle » pour en créer une."}</div>`;
+}
 function accueil() {
-  app.innerHTML = `
-    ${tontines.map((t, i) => `<button onclick="voir(${i})">${net(t.nom)}</button>`).join("")}
-    <form class="carte" onsubmit="creer(event)">
-      <h2>Nouvelle tontine</h2>
-      <input name="nom" placeholder="Nom de la tontine" required>
-      <input name="montant" type="number" min="1" step="1" placeholder="Cotisation (FCFA)" required>
-      <select name="frequence">
-        <option>Chaque jour</option><option>Chaque semaine</option><option selected>Chaque mois</option>
-      </select>
-      <textarea name="membres" rows="6" required placeholder="Un membre par ligne :&#10;Nom, numéro"></textarea>
-      <label><input type="checkbox" name="tirage" style="width:auto"> Tirer l'ordre au sort</label>
-      <button>Créer</button>
-    </form>
-    <div class="carte">
-      <button class="gris" onclick="exporter()">Télécharger une sauvegarde</button>
-      <label>Restaurer une sauvegarde <input type="file" accept=".json" onchange="importer(this)"></label>
-    </div>`;
+  const att = actives().reduce((s, t) => s + t.membres.filter((m, k) => !t.paiements[k][t.tour]).length, 0);
+  page(`
+    <div class="entete">
+      <div class="marque"><img src="icone-192.png" alt=""><div><b>${NOM}</b><small>${SLOGAN}</small></div></div>
+      <p class="bienvenue">Bienvenue ${profil.nom ? net(profil.nom) : ""} 👋</p>
+      <h1>Quel projet allons-nous financer ensemble ?</h1>
+      <button class="actives" onclick="document.getElementById('liste').scrollIntoView({behavior:'smooth'})">
+        <b>${actives().length} tontine(s) active(s)</b>
+        <small>${actives().length ? att + " paiement(s) en attente ce tour" : "Créez votre première tontine"}</small>
+      </button>
+    </div>
+    <div class="contenu">
+      <input type="search" placeholder="🔍 Rechercher une tontine..." oninput="liste(this.value)">
+      <h2 style="margin:14px 0 10px;color:var(--fonce)">Mes tontines</h2>
+      <div id="liste"></div>
+    </div>`, "accueil");
+  liste();
+}
+
+function partager(i, wa) {
+  const t = tontines[i];
+  const texte = `${NOM} : tontine « ${t.nom} », cotisation ${adj(t.frequence)} de ${fcfa(t.montant)}, ${t.membres.length} membres. ${SLOGAN}.`;
+  if (wa || !navigator.share) window.open("https://wa.me/?text=" + encodeURIComponent(texte + " " + location.href), "_blank");
+  else navigator.share({ title: NOM, text: texte, url: location.href }).catch(() => {});
+}
+
+/* ---------- Création ---------- */
+function formulaire() {
+  page(`
+    <div class="contenu">
+      <form class="carte" onsubmit="creer(event)">
+        <h2>Nouvelle tontine</h2>
+        <input name="nom" placeholder="Nom de la tontine" required>
+        <input name="montant" type="number" min="1" step="1" inputmode="numeric" placeholder="Cotisation (FCFA)" required>
+        <select name="frequence">
+          <option>Chaque jour</option><option>Chaque semaine</option><option selected>Chaque mois</option>
+        </select>
+        <textarea name="membres" rows="6" required placeholder="Un membre par ligne :&#10;Nom, numéro"></textarea>
+        <label class="case"><input type="checkbox" name="tirage"> Tirer l'ordre au sort</label>
+        <label class="case"><input type="checkbox" name="accord" required> Les membres sont d'accord pour que leur nom et numéro soient notés ici.</label>
+        <button>Créer</button>
+      </form>
+    </div>`, "creer");
 }
 
 function creer(e) {
@@ -79,6 +223,7 @@ function creer(e) {
   voir(tontines.length - 1);
 }
 
+/* ---------- Détail ---------- */
 function message(t, m, paye) {
   const tour = Math.min(t.tour, t.membres.length - 1) + 1;
   return paye
@@ -92,7 +237,7 @@ function voir(i) {
   const fini = t.tour >= t.membres.length;
   const nb = fini ? 0 : t.membres.filter((m, k) => t.paiements[k][t.tour]).length;
 
-  const liste = t.membres.map((m, k) => {
+  const lignes = t.membres.map((m, k) => {
     const date = t.paiements[k][t.tour];
     const texte = encodeURIComponent(message(t, m, date));
     const tel = m.tel.length === 8 ? "226" + m.tel : m.tel;
@@ -110,20 +255,22 @@ function voir(i) {
   const historique = t.membres.slice(0, t.tour)
     .map((m, k) => `<li>Tour ${k + 1} : ${net(m.nom)}, ${fcfa(t.montant * t.membres.length)}</li>`).join("");
 
-  app.innerHTML = `
-    <button class="gris" onclick="accueil()">← Retour</button>
-    <h2>${net(t.nom)}</h2>
-    <p>${fcfa(t.montant)} · ${net(t.frequence)}</p>
-    <button class="gris" onclick="numero(${i})">Numéro de réception : ${net(t.numero || "à ajouter")}</button>
-    ${fini ? "<p><b>Cycle terminé 🎉</b></p>" : `
-      <div class="carte">
-        Tour ${t.tour + 1} sur ${t.membres.length}<br>
-        Bénéficiaire : <b>${net(t.membres[t.tour].nom)}</b><br>
-        Collecté : ${fcfa(nb * t.montant)} sur ${fcfa(t.membres.length * t.montant)}
-      </div>
-      ${liste}
-      <button onclick="cloturer(${i})">Clôturer ce tour</button>`}
-    ${historique ? `<div class="carte"><b>Historique</b><ul>${historique}</ul></div>` : ""}`;
+  page(`
+    <div class="contenu">
+      <div class="ligne"><button class="gris" onclick="accueil()">← Retour</button><button class="danger" onclick="supprimer(${i})">Supprimer</button></div>
+      <h2 style="margin-top:10px;color:var(--fonce)">${net(t.nom)}</h2>
+      <p style="color:var(--gris)">${fcfa(t.montant)} · ${net(t.frequence)}</p>
+      <button class="clair" onclick="numero(${i})">Numéro de réception : ${net(t.numero || "à ajouter")}</button>
+      ${fini ? "<p><b>Cycle terminé 🎉</b></p>" : `
+        <div class="carte">
+          Tour ${t.tour + 1} sur ${t.membres.length}<br>
+          Bénéficiaire : <b>${net(t.membres[t.tour].nom)}</b><br>
+          Collecté : ${fcfa(nb * t.montant)} sur ${fcfa(t.membres.length * t.montant)}
+        </div>
+        ${lignes}
+        <button onclick="cloturer(${i})">Clôturer ce tour</button>`}
+      ${historique ? `<div class="carte"><b>Historique</b><ul>${historique}</ul></div>` : ""}
+    </div>`, "accueil");
 }
 
 function basculer(i, k) {
@@ -133,7 +280,7 @@ function basculer(i, k) {
     delete t.paiements[k][t.tour];
     if (t.details) delete t.details[k + "-" + t.tour];
   } else {
-    const choix = prompt("Mode de paiement :\n1 = Espèces\n2 = Orange Money\n3 = Moov Money", "1");
+    const choix = prompt("Mode de paiement :\n1 = Espèces\n2 = Orange Money\n3 = Moov Money\n\nN'écrivez jamais de code secret (PIN, OTP).", "1");
     if (choix === null) return;
     const mode = { 1: "Espèces", 2: "Orange Money", 3: "Moov Money" }[choix.trim()];
     if (!mode) return alert("Tapez 1, 2 ou 3.");
@@ -171,10 +318,85 @@ function cloturer(i) {
   voir(i);
 }
 
+function supprimer(i) {
+  if (!confirm("Supprimer définitivement la tontine « " + tontines[i].nom + " » ?")) return;
+  tontines.splice(i, 1);
+  sauver();
+  accueil();
+}
+
+/* ---------- Profil ---------- */
+function profilVue() {
+  page(`
+    <div class="contenu">
+      <div class="centre"><img src="icone-192.png" alt="" style="width:84px;height:84px;border-radius:22px"><h2 style="margin-top:8px">${NOM}</h2><p><i>${SLOGAN}</i></p></div>
+      <div class="carte">
+        <b>${profil.nom ? net(profil.nom) : "Profil"}</b>
+        <p style="color:var(--gris)">Majeur(e) confirmé(e) le ${net(profil.date || "")}</p>
+        <button class="clair" onclick="renommer()">Modifier mon nom</button>
+      </div>
+      <div class="carte">
+        <b>Sauvegarde</b>
+        <p style="color:var(--gris)">Vos données sont sur ce téléphone seulement. Faites une sauvegarde de temps en temps.</p>
+        <button class="gris" onclick="exporter()">Télécharger une sauvegarde</button>
+        <label>Restaurer une sauvegarde <input type="file" accept=".json" onchange="importer(this)"></label>
+      </div>
+      <button class="clair" onclick="politique()">🛡 Politique de confidentialité</button>
+      ${CONTACT_WHATSAPP ? `<a class="lien" href="https://wa.me/${CONTACT_WHATSAPP}" target="_blank">Contacter l'administrateur sur WhatsApp</a>` : ""}
+    </div>`, "profil");
+}
+function renommer() {
+  const n = prompt("Votre nom :", profil.nom || "");
+  if (n === null) return;
+  profil.nom = n.trim();
+  sauverProfil();
+  profilVue();
+}
+
+/* ---------- Politique de confidentialité ---------- */
+const POLITIQUE = [
+  ["Données collectées", `${NOM} enregistre uniquement ce que vous saisissez : votre nom (facultatif), les noms et numéros de téléphone des membres, les montants, les paiements et les références de transaction. Aucune pièce d'identité n'est demandée.`],
+  ["Utilisation des données", "Ces données servent à suivre les cotisations, gérer l'ordre des prises, afficher l'historique et préparer les rappels et reçus."],
+  ["Stockage", "Les informations sont conservées uniquement sur votre appareil, dans le navigateur. Il n'y a pas de serveur ni de compte en ligne. Les fichiers de l'application sont hébergés sur GitHub Pages, qui peut enregistrer les visites techniques (adresse IP) comme tout site web."],
+  ["Partage des informations", "Vos données ne sont ni vendues ni utilisées à des fins publicitaires. Un message n'est envoyé que lorsque vous touchez WhatsApp ou SMS, et seulement au destinataire choisi."],
+  ["Preuves de paiement", "Seule la référence de transaction est notée, pour éviter les doublons. N'écrivez jamais de code secret, de code PIN ou de code à usage unique (OTP)."],
+  ["Conservation et sécurité", "Les données restent jusqu'à ce que vous les supprimiez. Aucun mot de passe ne protège l'application : toute personne qui utilise votre téléphone déverrouillé peut les voir. Gardez votre téléphone sécurisé et faites des sauvegardes."],
+  ["Vos droits", "Vous pouvez consulter, corriger ou supprimer vos informations à tout moment depuis l'application. Le responsable d'une tontine doit avoir l'accord des membres dont il enregistre le nom et le numéro."],
+  ["Suppression des données", "Le bouton « Supprimer toutes mes données » efface définitivement tout ce qui est enregistré sur cet appareil. Pensez à télécharger une sauvegarde avant."],
+  ["Personnes de 18 ans et plus", `${NOM} est réservée aux personnes de 18 ans et plus. L'utilisation du service suppose d'avoir au moins 18 ans, la capacité de participer à une tontine et de fournir des informations exactes.`],
+  ["Contact et mises à jour", "Pour toute question sur la confidentialité, contactez l'éditeur de l'application. Cette politique peut évoluer ; sa date de mise à jour sera indiquée sur cette page."]
+];
+function politique(depuisPorte) {
+  const corps = `
+    <div class="pol">
+      <button class="gris retour" onclick="${depuisPorte ? "fermerPolitique()" : "profilVue()"}">← Retour</button>
+      <div class="carte" style="background:var(--clair);margin-top:12px"><h2>${NOM} et vos données</h2><p style="color:var(--gris);margin-top:6px">Dernière mise à jour : 9 décembre 2026</p></div>
+      ${POLITIQUE.map((s, k) => `<div class="carte"><h3>${k + 1}. ${s[0]}</h3><p>${s[1]}</p></div>`).join("")}
+      ${depuisPorte ? "" : `<button class="danger" onclick="toutEffacer()">🗑 Supprimer toutes mes données</button>`}
+    </div>`;
+  if (depuisPorte) {
+    document.getElementById("porte").dataset.ancien = document.getElementById("porte").innerHTML;
+    document.getElementById("porte").innerHTML = corps;
+  } else page(`<div class="contenu">${corps}</div>`, "profil");
+}
+function fermerPolitique() {
+  const p = document.getElementById("porte");
+  p.innerHTML = p.dataset.ancien;
+}
+function toutEffacer() {
+  if (!confirm("Supprimer définitivement toutes vos tontines et votre profil sur ce téléphone ?")) return;
+  if (!confirm("Dernière confirmation : cette action est irréversible.")) return;
+  try { localStorage.removeItem(CLE); localStorage.removeItem(CLE_PROFIL); } catch (e) {}
+  tontines = []; profil = {};
+  porte();
+  accueil();
+}
+
+/* ---------- Sauvegarde ---------- */
 function exporter() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(tontines)], { type: "application/json" }));
-  a.download = "sauvegarde-tontine.json";
+  a.download = "sauvegarde-tontine-bf.json";
   a.click();
 }
 
@@ -189,6 +411,7 @@ async function importer(champ) {
   } catch (e) { alert("Fichier de sauvegarde invalide."); }
 }
 
+porte();
 accueil();
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");

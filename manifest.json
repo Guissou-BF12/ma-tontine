@@ -1,24 +1,15 @@
 {
-  "name": "Ma Tontine",
-  "short_name": "Tontine",
+  "name": "TONTINE-BF",
+  "short_name": "TONTINE-BF",
+  "description": "Petit à petit l'oiseau fait son nid",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f3",
-  "theme_color": "#176b3a",
+  "background_color": "#f4f7f3",
+  "theme_color": "#123a2a",
   "icons": [
-    {
-      "src": "icone-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icone-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
