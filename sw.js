@@ -1,5 +1,5 @@
 // Changez le numéro à chaque nouvelle version
-const CACHE = "ma-tontine-v4";
+const CACHE = "ma-tontine-v5";
 const FICHIERS = ["./", "index.html", "manifest.json", "icone-192.png", "icone-512.png", "hero.jpg"];
 
 self.addEventListener("install", e => {
