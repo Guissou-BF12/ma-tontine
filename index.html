@@ -134,7 +134,7 @@ function carte(t, i) {
   const n = t.membres.length, fini = t.tour >= n;
   const pct = Math.round(Math.min(t.tour, n) / n * 100);
   return `<div class="carte">
-    <img class="photo" src="hero.jpg" alt="">
+    <img class="photo" src="${net(t.photo || 'hero.jpg')}" alt="">
     <div class="titre"><h3>${net(t.nom)}</h3><span class="badge ${fini ? "fini" : "encours"}">${fini ? "TERMINÉE" : "EN COURS"}</span></div>
     <div class="infos">
       <div>Cotisation ${adj(t.frequence)}<b>${fcfa(t.montant)}</b></div>
@@ -193,6 +193,8 @@ function formulaire() {
         <select name="frequence">
           <option>Chaque jour</option><option>Chaque semaine</option><option selected>Chaque mois</option>
         </select>
+        <label style="color:var(--gris);font-size:.9rem">📷 Photo de la tontine (argent, habits, plats...) — facultatif
+          <input type="file" name="photo" accept="image/*"></label>
         <textarea name="membres" rows="6" required placeholder="Un membre par ligne :&#10;Nom, numéro"></textarea>
         <label class="case"><input type="checkbox" name="tirage"> Tirer l'ordre au sort</label>
         <label class="case"><input type="checkbox" name="accord" required> Les membres sont d'accord pour que leur nom et numéro soient notés ici.</label>
@@ -201,9 +203,41 @@ function formulaire() {
     </div>`, "creer");
 }
 
-function creer(e) {
+// Réduit la photo (640 px, JPEG) pour qu'elle prenne peu de place sur le téléphone
+function reduire(fichier) {
+  return new Promise(ok => {
+    if (!fichier || !fichier.size || !fichier.type.startsWith("image/")) return ok("");
+    const img = new Image(), url = URL.createObjectURL(fichier);
+    img.onload = () => {
+      const k = Math.min(1, 640 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ok(""); };
+    img.src = url;
+  });
+}
+
+async function changerPhoto(i, champ) {
+  const p = await reduire(champ.files[0]);
+  if (!p) return alert("Image non valide.");
+  tontines[i].photo = p;
+  sauver();
+  voir(i);
+}
+function retirerPhoto(i) {
+  delete tontines[i].photo;
+  sauver();
+  voir(i);
+}
+
+async function creer(e) {
   e.preventDefault();
   const f = new FormData(e.target);
+  const photo = await reduire(f.get("photo"));
   const membres = f.get("membres").split("\n").map(l => l.trim()).filter(Boolean).map(l => {
     const [nom, tel = ""] = l.split(",");
     return { nom: nom.trim(), tel: tel.replace(/\D/g, "") };
@@ -219,6 +253,7 @@ function creer(e) {
     nom: f.get("nom"), montant: Number(f.get("montant")), frequence: f.get("frequence"),
     membres, tour: 0, paiements: membres.map(() => ({}))
   });
+  if (photo) tontines[tontines.length - 1].photo = photo;
   sauver();
   voir(tontines.length - 1);
 }
@@ -258,6 +293,12 @@ function voir(i) {
   page(`
     <div class="contenu">
       <div class="ligne"><button class="gris" onclick="accueil()">← Retour</button><button class="danger" onclick="supprimer(${i})">Supprimer</button></div>
+      <img class="photo" src="${net(t.photo || 'hero.jpg')}" alt="" style="margin-top:10px;width:100%;height:150px;object-fit:cover;border-radius:16px">
+      <div class="ligne">
+        <button class="clair" onclick="document.getElementById('ph${i}').click()">📷 Changer la photo</button>
+        ${t.photo ? `<button class="clair" onclick="retirerPhoto(${i})">Retirer</button>` : ""}
+      </div>
+      <input id="ph${i}" type="file" accept="image/*" hidden onchange="changerPhoto(${i}, this)">
       <h2 style="margin-top:10px;color:var(--fonce)">${net(t.nom)}</h2>
       <p style="color:var(--gris)">${fcfa(t.montant)} · ${net(t.frequence)}</p>
       <button class="clair" onclick="numero(${i})">Numéro de réception : ${net(t.numero || "à ajouter")}</button>
